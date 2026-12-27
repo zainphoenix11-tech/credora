@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-glass-preset="violet-slate">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Credora is a fast, local-first business credit ledger stored right in your browser."
+    />
+    <title>Credora — Business Credit Ledger</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('credora_theme_v1');
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var mode = parsed && parsed.mode;
+          if (mode === 'light' || mode === 'dark' || mode === 'glass') {
+            document.documentElement.dataset.theme = mode;
+          }
+          if (parsed && parsed.glassPreset) {
+            document.documentElement.dataset.glassPreset = parsed.glassPreset;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+CREDORA GAP AUDIT & FIX SUMMARY
+Date: 2026-12-27
+App Path: C:\Users\zainp\Documents\Projects\credora\app
+
+NOTE ON REFERENCE DOCUMENT
+- C:\Users\zainp\Documents\Projects\credora\docs\project discription_2.txt was NOT found (the docs folder was empty).
+- Every requirement listed in the prompt was audited directly against the live codebase in C:\Users\zainp\Documents\Projects\credora\app.
+
+REQUIREMENTS CHECKLIST
+[PASSED] Dashboard auto-updating KPIs, quick links, and sample data badge/clear flow
+  - KPIs (Today's Sales, Total Outstanding Credit, Customers, Recent Transactions) recalculate via useMemo on every add/edit/delete/status/adjustment.
+  - Quick links work across Add, View Ledger, Full Audit Log, Customers, Settle, AskCredora, and clickable status breakdown cards.
+  - "Demo Data (Stored in this browser)" banner with confirmed "Clear Demo Data" flow (keeps user-created records) and "Load Demo Data" restore when empty.
+
+[FIXED] Voice (Web Speech API with fallback) + text entry, hi-IN/kn-IN/ur-IN/ur-PK support, editable extracted fields
+  - Previously, ur-PK only triggered as an automatic fallback when ur-IN threw language-not-supported.
+  - Fixed: Added explicit ur-PK selector option alongside ur-IN (while keeping automatic fallback ur-IN <-> ur-PK).
+  - Previously, if a user typed part of a sentence and then spoke the rest, onend parsed only finalCaptured and ignored the typed prefix.
+  - Fixed: Added transcriptRef tracking in SpeakEntryFlow.jsx so onend parses the complete combined transcript.
+
+[FIXED] Safety Checker: missing customer/amount/item, invalid amount, duplicate detection, and qty * unitPrice mismatch
+  - All core checks passed (missing_customer, invalid_amount, missing_item, likely_duplicate within 3 days excluding self on edit, and math_mismatch).
+  - Fixed: Added explicit invalid_qty and invalid_unit_price warnings in safetyChecker.js when a user enters 0 or negative quantity/unit price.
+
+[PASSED] Customers CRUD, search, history, computed balances (never hardcoded)
+  - Add/edit/delete customer modals, search by name/business/phone, full statement history, and computed outstanding/sales/payments/adjustments via computeCustomerStats.
+
+[FIXED] Verified Hisaab receipt + Confirm/Dispute simulation with append-only dispute/adjustment log
+  - Digital receipt (unique VKH-YYYYMMDD-XXXXX ID, Copy, Print), Confirm/Dispute simulation, append-only locks, and mandatory-reason linked corrections all passed.
+  - Fixed: Disabled both "Confirm Transaction" (when confirmed OR disputed) and "Dispute Transaction" (when already disputed) in ReceiptModal.jsx so append-only locked controls match backend handler guards.
+
+[PASSED] Ledger customer/date/status filters, search, edit/delete
+  - Customer, date preset + custom From/To, entry type, status pills, sort, search, inline status edit (locked for Disputed), Edit/Delete, live running balance column, CSV export, and Audit tab.
+
+[PASSED] AskCredora deterministic local Q&A (no invented data)
+  - Queries saved localStorage records only; handles customer owed, today's sales, highest debtor, unpaid/credit entries, credit given this week, disputed entries, audit log, and unknown-customer refusal.
+
+[PASSED] Zero paid APIs/keys and localStorage persistence across reload
+  - Zero fetch(), API keys, backend URLs, or paid SDKs. All state persists under localStorage key credora_v1.
+
+FILES UPDATED IN THIS PROMPT
+- C:\Users\zainp\Documents\Projects\credora\app\src\utils\voiceParser.js (added explicit ur-PK language option)
+- C:\Users\zainp\Documents\Projects\credora\app\src\components\SpeakEntryFlow.jsx (combined typed + spoken text via transcriptRef on recognition end)
+- C:\Users\zainp\Documents\Projects\credora\app\src\utils\safetyChecker.js (added invalid_qty and invalid_unit_price checks)
+- C:\Users\zainp\Documents\Projects\credora\app\src\components\ReceiptModal.jsx (disabled Confirm/Dispute buttons properly on Disputed receipts)
+
+FILE CREATED IN THIS PROMPT
+- C:\Users\zainp\Documents\Projects\credora\docs\gap_audit_summary.txt (this summary)
+
+VERIFICATION
+- Node ESM check:
+  - VOICE_LANGUAGES: ['hi-IN', 'kn-IN', 'ur-IN', 'ur-PK', 'en-IN']
+  - Negative qty/unitPrice warnings: ['invalid_qty', 'invalid_unit_price']
+- npm run lint (oxlint): 0 warnings, 0 errors (25 files checked)
+- npm run build (vite build): Succeeded in 1.36s (dist/assets/index-C4HHdiFU.css 39.59 kB, dist/assets/index-YgmbOaLU.js 382.70 kB)
