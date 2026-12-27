@@ -3,7 +3,7 @@ import { ArrowRight, FileText, Send, Sparkles, Trash2 } from 'lucide-react'
 import {
   answerCredoraQuestion,
   getSuggestedPrompts,
-} from '../utils/AskCredora'
+} from '../utils/askCredora'
 import { getTodayISO } from '../utils/format'
 import StatusBadge from './StatusBadge'
 
@@ -45,9 +45,9 @@ export default function AskCredoraView({
   const exampleNamesHint =
     state.customers.length > 0
       ? state.customers
-          .slice(0, 3)
-          .map((c) => c.name)
-          .join(', ')
+        .slice(0, 3)
+        .map((c) => c.name)
+        .join(', ')
       : 'your saved customers'
 
   return (
