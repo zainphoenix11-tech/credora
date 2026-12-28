@@ -1,7 +1,7 @@
 /**
  * Theme preference persistence for Credora.
- * Stored separately under `credora_theme_v1` so ledger data (`credora_v1`)
- * is never touched when switching themes or wallpapers.
+ * Supports 5 themes: light, dark, glass, glass-red (Crimson Glass), glass-gold (Auric Glass).
+ * Stored separately under `credora_theme_v1` so ledger data (`credora_v1`) is never touched.
  */
 
 export const THEME_STORAGE_KEY = 'credora_theme_v1'
@@ -10,28 +10,36 @@ export const THEME_MODES = [
   { id: 'light', label: 'Light' },
   { id: 'dark', label: 'Dark' },
   { id: 'glass', label: 'Glass' },
+  { id: 'glass-red', label: 'Crimson Glass' },
+  { id: 'glass-gold', label: 'Auric Glass' },
 ]
+
+export const GLASS_MODE_IDS = ['glass', 'glass-red', 'glass-gold']
+
+export function isGlassMode(mode) {
+  return GLASS_MODE_IDS.includes(mode)
+}
 
 export const GLASS_WALLPAPERS = [
   {
     id: 'violet-slate',
-    label: 'Violet Slate',
-    swatch: 'linear-gradient(135deg, #2e1f47 0%, #1c2238 55%, #0f1320 100%)',
+    label: 'Cool Cyan-Violet',
+    swatch: 'linear-gradient(135deg, #06b6d4 0%, #6366f1 55%, #1e1b4b 100%)',
   },
   {
     id: 'midnight-blue',
     label: 'Midnight Blue',
-    swatch: 'linear-gradient(135deg, #172a57 0%, #131c33 55%, #0b0f1c 100%)',
+    swatch: 'linear-gradient(135deg, #1d4ed8 0%, #1e293b 55%, #090d16 100%)',
   },
   {
     id: 'smoky-graphite',
     label: 'Smoky Graphite',
-    swatch: 'linear-gradient(135deg, #323642 0%, #1d2029 55%, #111319 100%)',
+    swatch: 'linear-gradient(135deg, #64748b 0%, #27272a 55%, #0f1116 100%)',
   },
   {
     id: 'aurora-dusk',
     label: 'Aurora Dusk',
-    swatch: 'linear-gradient(135deg, #153a45 0%, #272047 55%, #101321 100%)',
+    swatch: 'linear-gradient(135deg, #14b8a6 0%, #7c3aed 55%, #0f172a 100%)',
   },
 ]
 
@@ -97,7 +105,7 @@ export function applyThemeToDocument(settings) {
 
   root.dataset.theme = mode
   root.dataset.glassPreset = preset
-  if (mode === 'glass' && settings?.customWallpaper) {
+  if (isGlassMode(mode) && settings?.customWallpaper) {
     root.style.setProperty('--glass-custom-bg', `url("${settings.customWallpaper}")`)
     root.dataset.glassCustom = 'true'
   } else {

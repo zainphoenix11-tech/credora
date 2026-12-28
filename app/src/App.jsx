@@ -39,6 +39,7 @@ import { createId, formatCurrency, getTodayISO } from './utils/format'
 import { createReceiptId, getReceiptId } from './utils/receipt'
 import {
   applyThemeToDocument,
+  isGlassMode,
   loadThemeSettings,
   saveThemeSettings,
 } from './utils/theme'
@@ -159,7 +160,8 @@ export default function App() {
         showToast(errorMsg || 'Could not load wallpaper image', 'warn')
         return
       }
-      const next = { ...themeSettings, mode: 'glass', customWallpaper: dataUrl }
+      const nextMode = isGlassMode(themeSettings.mode) ? themeSettings.mode : 'glass'
+      const next = { ...themeSettings, mode: nextMode, customWallpaper: dataUrl }
       const saved = saveThemeSettings(next)
       setThemeSettings(next)
       showToast(
@@ -683,9 +685,23 @@ export default function App() {
   }
 
   const pageMeta = PAGE_META[activeView] || PAGE_META.dashboard
+  const glassActive = isGlassMode(themeSettings.mode)
 
   return (
     <div className="app-shell">
+      {/* Animated Ambient Orb Backdrop (Glass themes only) */}
+      {glassActive ? (
+        <div className="ambient-backdrop" aria-hidden="true">
+          {themeSettings.customWallpaper ? (
+            <div className="ambient-photo-layer" />
+          ) : null}
+          <span className="ambient-orb orb-1" />
+          <span className="ambient-orb orb-2" />
+          <span className="ambient-orb orb-3" />
+          <span className="ambient-orb orb-4" />
+        </div>
+      ) : null}
+
       {/* Desktop Sidebar */}
       <aside className="sidebar" aria-label="Primary navigation">
         <div className="brand">
@@ -772,18 +788,16 @@ export default function App() {
         </header>
 
         <main className="content-container">
-          {themeSettings.mode === 'glass' ? (
-            <div className="mobile-wallpaper-bar">
-              <ThemeSwitcher
-                settings={themeSettings}
-                onChangeMode={handleChangeThemeMode}
-                onChangePreset={handleChangeGlassPreset}
-                onUploadWallpaper={handleUploadWallpaper}
-                onClearWallpaper={handleClearWallpaper}
-                showWallpaperControls
-              />
-            </div>
-          ) : null}
+          <div className="mobile-wallpaper-bar">
+            <ThemeSwitcher
+              settings={themeSettings}
+              onChangeMode={handleChangeThemeMode}
+              onChangePreset={handleChangeGlassPreset}
+              onUploadWallpaper={handleUploadWallpaper}
+              onClearWallpaper={handleClearWallpaper}
+              showWallpaperControls
+            />
+          </div>
 
           {/* Persistent Demo Data Tag Banner */}
           {state.hasDemoData ? (

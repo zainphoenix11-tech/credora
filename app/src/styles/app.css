@@ -2420,16 +2420,15 @@
   }
 }
 
-/* ---------- Theme Switcher & Glass Mode Ambient Polish ---------- */
+/* ---------- Theme Switcher & Animated Frosted-Glass System ---------- */
 .theme-switcher-wrap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .theme-switcher {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
   padding: 3px;
   border-radius: var(--radius-pill);
@@ -2437,20 +2436,28 @@
   border: 1px solid var(--border-light);
 }
 
+.theme-switcher-base {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.theme-switcher-glass {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .theme-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 5px 8px;
-  border: none;
+  gap: 5px;
+  padding: 5px 6px;
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .theme-btn:hover {
@@ -2463,13 +2470,47 @@
   box-shadow: var(--shadow-xs);
 }
 
-.theme-switcher-wrap.compact .theme-btn {
-  padding: 5px 9px;
+.theme-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.topbar-theme-wrap {
-  display: inline-flex;
-  align-items: center;
+.theme-dot.cyan {
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.7);
+}
+
+.theme-dot.red {
+  background: linear-gradient(135deg, #fb7185, #dc2626);
+  box-shadow: 0 0 6px rgba(244, 63, 94, 0.8);
+}
+
+.theme-dot.gold {
+  background: linear-gradient(135deg, #fef08a, #d97706);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.8);
+}
+
+.theme-glass-btn.cyan.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.34), rgba(99, 102, 241, 0.32));
+  border-color: rgba(186, 230, 253, 0.62);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.theme-glass-btn.red.active {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.42), rgba(159, 18, 57, 0.38));
+  border-color: rgba(253, 164, 175, 0.68);
+  color: #fff1f2;
+  box-shadow: 0 0 14px rgba(225, 29, 72, 0.48), inset 0 1px 0 rgba(255, 228, 230, 0.42);
+}
+
+.theme-glass-btn.gold.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.38), rgba(146, 64, 14, 0.36));
+  border-color: rgba(253, 230, 138, 0.68);
+  color: #fffbeb;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.42), inset 0 1px 0 rgba(254, 243, 199, 0.44);
 }
 
 .wallpaper-picker {
@@ -2518,7 +2559,7 @@
 .wallpaper-swatch {
   height: 22px;
   border-radius: var(--radius-pill);
-  border: 2px solid rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.24);
   padding: 0;
   transition: transform 120ms ease, border-color 120ms ease;
 }
@@ -2529,118 +2570,295 @@
 
 .wallpaper-swatch.active {
   border-color: #ffffff;
-  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.65);
+  box-shadow: 0 0 0 2px var(--blue-300);
 }
 
-/* Fixed ambient layer for 60Hz Glass scrolling */
-:root[data-theme='glass'] .app-shell {
-  background: transparent;
-}
-
-:root[data-theme='glass'] body::before {
-  content: '';
+/* ---------- Animated Ambient Orb Backdrop (Glass Themes Only) ---------- */
+.ambient-backdrop {
   position: fixed;
   inset: 0;
-  z-index: -1;
-  background: var(--glass-ambient-bg);
-  background-size: cover;
-  background-position: center;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
+  background: var(--glass-base-gradient);
 }
 
-:root[data-theme='glass'][data-glass-custom='true'] body::before {
+.ambient-photo-layer {
+  position: absolute;
+  inset: 0;
   background:
-    linear-gradient(180deg, rgba(10, 12, 22, 0.56), rgba(10, 12, 22, 0.72)),
+    linear-gradient(180deg, rgba(6, 7, 14, 0.48), rgba(6, 7, 14, 0.64)),
     var(--glass-custom-bg);
   background-size: cover;
   background-position: center;
+  opacity: 0.72;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  opacity: 0.85;
+  will-change: transform;
+}
+
+.ambient-orb.orb-1 {
+  width: 58vmax;
+  height: 58vmax;
+  top: -18vmax;
+  left: -14vmax;
+  background: radial-gradient(circle, var(--glass-orb-1) 0%, transparent 68%);
+  animation: orbDriftOne 22s ease-in-out infinite alternate;
+}
+
+.ambient-orb.orb-2 {
+  width: 52vmax;
+  height: 52vmax;
+  top: 8vh;
+  right: -14vmax;
+  background: radial-gradient(circle, var(--glass-orb-2) 0%, transparent 68%);
+  animation: orbDriftTwo 26s ease-in-out infinite alternate;
+}
+
+.ambient-orb.orb-3 {
+  width: 54vmax;
+  height: 54vmax;
+  bottom: -20vmax;
+  left: 18vw;
+  background: radial-gradient(circle, var(--glass-orb-3) 0%, transparent 68%);
+  animation: orbDriftThree 20s ease-in-out infinite alternate;
+}
+
+.ambient-orb.orb-4 {
+  width: 44vmax;
+  height: 44vmax;
+  bottom: 12vh;
+  right: 12vw;
+  background: radial-gradient(circle, var(--glass-orb-4) 0%, transparent 70%);
+  animation: orbDriftFour 28s ease-in-out infinite alternate;
+}
+
+@keyframes orbDriftOne {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(14vw, 12vh, 0) scale(1.12); }
+  100% { transform: translate3d(6vw, 24vh, 0) scale(0.96); }
+}
+
+@keyframes orbDriftTwo {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-16vw, 14vh, 0) scale(1.1); }
+  100% { transform: translate3d(-8vw, -8vh, 0) scale(0.94); }
+}
+
+@keyframes orbDriftThree {
+  0% { transform: translate3d(0, 0, 0) scale(1.04); }
+  50% { transform: translate3d(-12vw, -16vh, 0) scale(0.92); }
+  100% { transform: translate3d(16vw, -10vh, 0) scale(1.12); }
+}
+
+@keyframes orbDriftFour {
+  0% { transform: translate3d(0, 0, 0) scale(0.96); }
+  50% { transform: translate3d(-14vw, -10vh, 0) scale(1.15); }
+  100% { transform: translate3d(10vw, 12vh, 0) scale(1); }
+}
+
+/* Layering above fixed ambient backdrop */
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .app-shell {
+  position: relative;
+  background: transparent;
+}
+
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .main-area {
+  position: relative;
+  z-index: 1;
 }
 
 /* Frosted surfaces guarded by @supports */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-theme='glass'] .sidebar,
-  :root[data-theme='glass'] .mobile-nav,
-  :root[data-theme='glass'] .card,
-  :root[data-theme='glass'] .kpi-card,
-  :root[data-theme='glass'] .customer-card,
-  :root[data-theme='glass'] .speak-card,
-  :root[data-theme='glass'] .ask-answer-card,
-  :root[data-theme='glass'] .flow-stepper,
-  :root[data-theme='glass'] .modal-card,
-  :root[data-theme='glass'] .topbar,
-  :root[data-theme='glass'] .toast {
-    backdrop-filter: blur(18px) saturate(135%);
-    -webkit-backdrop-filter: blur(18px) saturate(135%);
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .sidebar,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .mobile-nav,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .card,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .kpi-card,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .customer-card,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .speak-card,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .ask-answer-card,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .flow-stepper,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .topbar,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .demo-banner,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .toast {
+    backdrop-filter: blur(22px) saturate(175%);
+    -webkit-backdrop-filter: blur(22px) saturate(175%);
   }
 
-  :root[data-theme='glass'] .topbar {
-    backdrop-filter: blur(16px) saturate(130%);
-    -webkit-backdrop-filter: blur(16px) saturate(130%);
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .modal-card {
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+  }
+
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .nav-item.active,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .btn-primary,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .btn-secondary,
+  :is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .tabs-bar {
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
   }
 }
 
-:root[data-theme='glass'] .customer-card,
-:root[data-theme='glass'] .speak-card,
-:root[data-theme='glass'] .ask-answer-card,
-:root[data-theme='glass'] .flow-stepper,
-:root[data-theme='glass'] .sidebar,
-:root[data-theme='glass'] .mobile-nav {
-  box-shadow: var(--shadow-sm), var(--card-inner-highlight);
+/* Crisp specular top/left rim edges on frosted panes */
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .card,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .kpi-card,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .customer-card,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .speak-card,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .ask-answer-card,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .flow-stepper,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .modal-card {
+  border-color: var(--border-light);
+  border-top-color: var(--glass-specular-edge);
+  border-left-color: var(--glass-specular-edge);
+  box-shadow: var(--shadow-sm), var(--glass-rim-highlight);
 }
 
-:root[data-theme='glass'] .tabs-bar,
-:root[data-theme='glass'] .pill-btn,
-:root[data-theme='glass'] .lang-pill,
-:root[data-theme='glass'] .example-chip,
-:root[data-theme='glass'] .prompt-chip,
-:root[data-theme='glass'] .nav-item,
-:root[data-theme='glass'] .btn {
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .kpi-card.highlight {
+  background: var(--hero-gradient);
+  border-color: var(--hero-border);
+  border-top-color: var(--glass-specular-edge);
+  border-left-color: var(--glass-specular-edge);
+  box-shadow: var(--shadow-sm), var(--glass-rim-highlight);
+}
+
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .sidebar,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .mobile-nav {
+  background: var(--glass-sidebar-bg);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-sm), var(--glass-rim-highlight);
+}
+
+/* Floating glowing glass sidebar nav tabs */
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .nav-item {
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, color 150ms ease;
+}
+
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-light);
+  color: var(--text-primary);
+}
+
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .nav-item.active {
+  background: var(--glass-nav-active-bg);
+  border-color: var(--glass-nav-active-border);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: var(--glass-nav-active-glow);
+}
+
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .mobile-nav-btn.active {
+  background: var(--glass-nav-active-bg);
+  border: 1px solid var(--glass-nav-active-border);
+  color: #ffffff;
+  box-shadow: var(--glass-nav-active-glow);
+}
+
+/* Glass buttons, tabs & chips */
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .tabs-bar,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .pill-btn,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .lang-pill,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .example-chip,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .prompt-chip,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .btn {
   border-radius: var(--radius-pill);
 }
 
-:root[data-theme='glass'] .demo-banner {
-  background: rgba(99, 102, 241, 0.16);
-  border-color: rgba(165, 180, 252, 0.28);
-  color: #e0e7ff;
-  box-shadow: var(--card-inner-highlight);
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .btn-primary,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .tab-btn.active,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .pill-btn.active,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .lang-pill.active {
+  background: var(--glass-nav-active-bg);
+  border: 1px solid var(--glass-nav-active-border);
+  color: #ffffff;
+  box-shadow: var(--glass-nav-active-glow);
 }
 
-:root[data-theme='glass'] .empty-banner {
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--glass-specular-edge);
+}
+
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .demo-banner {
+  background: var(--glass-banner-bg);
+  border-color: var(--glass-banner-border);
+  color: var(--glass-banner-text);
+  box-shadow: var(--glass-rim-highlight);
+}
+
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .empty-banner {
   background: var(--bg-surface);
   border-color: var(--border-light);
   color: var(--text-secondary);
 }
 
-:root[data-theme='glass'] .receipt-paper {
-  background: rgba(18, 20, 34, 0.7);
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .receipt-paper {
+  background: rgba(12, 14, 24, 0.42);
   border-color: var(--border-strong);
+  box-shadow: var(--glass-rim-highlight);
 }
 
-:root[data-theme='glass'] .data-table th,
-:root[data-theme='glass'] .filter-bar,
-:root[data-theme='glass'] .modal-footer {
-  background: rgba(255, 255, 255, 0.045);
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .data-table th,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .filter-bar,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .modal-footer {
+  background: rgba(255, 255, 255, 0.05);
 }
 
-:root[data-theme='dark'] .form-input::placeholder,
-:root[data-theme='dark'] .form-textarea::placeholder,
-:root[data-theme='dark'] .transcript-box::placeholder,
-:root[data-theme='dark'] .ask-input::placeholder,
-:root[data-theme='glass'] .form-input::placeholder,
-:root[data-theme='glass'] .form-textarea::placeholder,
-:root[data-theme='glass'] .transcript-box::placeholder,
-:root[data-theme='glass'] .ask-input::placeholder {
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .form-input,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .form-select,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .form-textarea,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .transcript-box {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: var(--border-light);
+}
+
+:is(:root[data-theme='dark'], :root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .form-input::placeholder,
+:is(:root[data-theme='dark'], :root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .form-textarea::placeholder,
+:is(:root[data-theme='dark'], :root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .transcript-box::placeholder,
+:is(:root[data-theme='dark'], :root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .ask-input::placeholder {
   color: var(--text-muted);
 }
 
-:root[data-theme='dark'] select option,
-:root[data-theme='glass'] select option {
+:root[data-theme='dark'] select option {
   background: #171e2c;
   color: #f1f5f9;
 }
 
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) select option {
+  background: var(--glass-select-bg);
+  color: var(--text-primary);
+}
+
+/* Text contrast scrim on glass brand mark */
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .brand-mark,
+:is(:root[data-theme='glass'], :root[data-theme='glass-red'], :root[data-theme='glass-gold']) .mobile-brand-mark {
+  background: var(--glass-nav-active-bg);
+  border: 1px solid var(--glass-nav-active-border);
+  box-shadow: var(--glass-nav-active-glow);
+}
+
 .mobile-wallpaper-bar {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb {
+    animation: none !important;
+  }
 }
 
 /* ---------- Activity View & Sales Graph ---------- */
