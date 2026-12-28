@@ -1,37 +1,28 @@
 import {
   AlertTriangle,
   ArrowRight,
-  Clock,
   FileText,
-  IndianRupee,
   Lock,
   Pencil,
   Plus,
   ReceiptText,
   Scale,
-  Sparkles,
   Trash2,
   TrendingUp,
   Users,
   Wallet,
 } from 'lucide-react'
-import {
-  formatCurrency,
-  formatDateShort,
-  formatTimestamp,
-} from '../utils/format'
+import { formatCurrency, formatDateShort } from '../utils/format'
 import StatusBadge from './StatusBadge'
 
 export default function DashboardView({
   kpis,
   customerMap,
-  auditEntries,
   onNavigate,
   onEditTransaction,
   onDeleteTransaction,
   onOpenReceipt,
   onOpenLinkedCorrection,
-  onOpenLedgerStatus,
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -111,7 +102,7 @@ export default function DashboardView({
         </div>
       </section>
 
-      {/* Recent Transactions (full width) */}
+      {/* Recent Transactions Table */}
       <section className="card">
         <div className="card-header">
           <div>
@@ -258,105 +249,6 @@ export default function DashboardView({
           </div>
         )}
       </section>
-
-      {/* Bottom Row: Recent Audit & Adjustments + AskCredora Shortcut */}
-      <div className="dashboard-grid">
-        <section className="card">
-          <div className="card-header">
-            <div>
-              <h2 className="card-title">
-                <Clock size={17} color="var(--accent-icon)" aria-hidden="true" />
-                Recent Audit &amp; Adjustments
-              </h2>
-              <p className="card-subtitle">
-                Automatic change log stored in browser localStorage
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => onOpenLedgerStatus('All', 'audit')}
-            >
-              Full log
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </div>
-          {auditEntries.length === 0 ? (
-            <div className="empty-state" style={{ padding: '24px' }}>
-              <p>Every add, edit, adjustment, and delete will appear here.</p>
-            </div>
-          ) : (
-            <div className="audit-list">
-              {auditEntries.slice(0, 3).map((entry) => (
-                <div key={entry.id} className="audit-item">
-                  <div className="audit-icon">
-                    <IndianRupee size={15} aria-hidden="true" />
-                  </div>
-                  <div className="audit-content">
-                    <div className="audit-head">
-                      <span className="audit-action">{entry.action}</span>
-                      <span className="audit-time">
-                        {formatTimestamp(entry.timestamp)}
-                      </span>
-                    </div>
-                    <p className="audit-summary">{entry.summary}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section
-          className="card"
-          style={{
-            background: 'var(--bg-tint-blue)',
-            borderColor: 'var(--border-tint-blue)',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <div
-            className="card-body"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              gap: '14px',
-              flex: 1,
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  color: 'var(--accent-text)',
-                  fontWeight: 700,
-                }}
-              >
-                <Sparkles size={18} aria-hidden="true" />
-                AskCredora (Offline Assistant)
-              </div>
-              <p style={{ fontSize: '0.84rem', color: 'var(--accent-text-strong)' }}>
-                Ask instant questions like &ldquo;Who owes the most?&rdquo; or &ldquo;Show
-                disputed transactions&rdquo; — computed locally with zero API calls.
-              </p>
-            </div>
-            <div>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => onNavigate('ask')}
-              >
-                Open AskCredora
-                <ArrowRight size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
     </div>
   )
 }

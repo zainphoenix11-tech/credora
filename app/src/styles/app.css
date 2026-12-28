@@ -2643,6 +2643,110 @@
   display: none;
 }
 
+/* ---------- Activity View & Sales Graph ---------- */
+.sales-chart-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sales-chart-inspector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  font-size: 0.82rem;
+}
+
+.sales-inspector-date {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sales-inspector-stats {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-inspector-stats strong {
+  color: var(--accent-text);
+}
+
+.sales-inspector-hint {
+  color: var(--text-muted);
+}
+
+.sales-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.sales-chart-svg {
+  width: 100%;
+  min-width: 480px;
+  height: auto;
+  display: block;
+}
+
+.chart-gridline {
+  stroke: var(--border-light);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.chart-gridline.baseline {
+  stroke: var(--border-strong);
+  stroke-dasharray: none;
+}
+
+.chart-axis-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-axis-label.today {
+  fill: var(--accent-text);
+  font-weight: 700;
+}
+
+.chart-value-label {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-value-label.active {
+  fill: var(--accent-text);
+  font-weight: 700;
+}
+
+.chart-hover-band {
+  fill: var(--blue-50);
+}
+
+.chart-bar-group {
+  cursor: pointer;
+  outline: none;
+}
+
+.chart-bar-group:focus-visible .chart-bar {
+  stroke: var(--blue-300);
+  stroke-width: 2;
+}
+
+.chart-bar {
+  transition: opacity 120ms ease;
+}
+
 /* ---------- Mobile Bottom Navigation ---------- */
 .mobile-nav {
   display: none;

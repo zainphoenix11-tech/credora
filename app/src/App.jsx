@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  Activity,
   BookOpen,
   CheckCircle2,
   Database,
@@ -13,6 +14,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
+import ActivityView from './components/ActivityView'
 import AddTransactionView from './components/AddTransactionView'
 import AdjustmentModal from './components/AdjustmentModal'
 import AskCredoraView from './components/AskCredoraView'
@@ -43,6 +45,7 @@ import {
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', shortLabel: 'Home', Icon: LayoutDashboard },
+  { id: 'activity', label: 'Activity', shortLabel: 'Activity', Icon: Activity },
   { id: 'add', label: 'Add Transaction', shortLabel: 'Add', Icon: PlusCircle },
   { id: 'ledger', label: 'Ledger', shortLabel: 'Ledger', Icon: BookOpen },
   { id: 'customers', label: 'Customers', shortLabel: 'People', Icon: Users },
@@ -53,6 +56,10 @@ const PAGE_META = {
   dashboard: {
     title: 'Dashboard',
     subtitle: 'Live business overview, KPIs, and recent activity',
+  },
+  activity: {
+    title: 'Activity',
+    subtitle: 'Sales trends and automatic audit & adjustment log',
   },
   add: {
     title: 'Add Transaction',
@@ -830,13 +837,20 @@ export default function App() {
             <DashboardView
               kpis={kpis}
               customerMap={customerMap}
-              auditEntries={state.auditEntries}
               onNavigate={setActiveView}
               onEditTransaction={setEditingTx}
               onDeleteTransaction={handleRequestDeleteTransaction}
               onOpenReceipt={(tx) => setReceiptTxId(tx.id)}
               onOpenLinkedCorrection={handleOpenLinkedCorrection}
-              onOpenLedgerStatus={handleOpenLedgerStatus}
+            />
+          ) : null}
+
+          {activeView === 'activity' ? (
+            <ActivityView
+              transactions={state.transactions}
+              auditEntries={state.auditEntries}
+              onNavigate={setActiveView}
+              onOpenAuditLog={() => handleOpenLedgerStatus('All', 'audit')}
             />
           ) : null}
 
