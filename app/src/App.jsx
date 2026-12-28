@@ -5,8 +5,6 @@ import {
   Database,
   Info,
   LayoutDashboard,
-  Mic,
-  Plus,
   PlusCircle,
   RotateCcw,
   Sparkles,
@@ -24,7 +22,6 @@ import CustomersView from './components/CustomersView'
 import DashboardView from './components/DashboardView'
 import LedgerView from './components/LedgerView'
 import ReceiptModal from './components/ReceiptModal'
-import SpeakEntryModal from './components/SpeakEntryModal'
 import ThemeSwitcher from './components/ThemeSwitcher'
 import TransactionForm from './components/TransactionForm'
 import { CREDORA_STORAGE_KEY } from './data/seedData'
@@ -115,7 +112,6 @@ export default function App() {
   const [adjustmentTarget, setAdjustmentTarget] = useState(null)
   const [linkedTxForAdjustment, setLinkedTxForAdjustment] = useState(null)
   const [receiptTxId, setReceiptTxId] = useState(null)
-  const [speakModalOpen, setSpeakModalOpen] = useState(false)
   const [confirmState, setConfirmState] = useState({ open: false })
 
   // Toast
@@ -367,7 +363,6 @@ export default function App() {
       transactions: [newTx, ...prev.transactions],
       auditEntries: [audit, ...prev.auditEntries],
     }))
-    setSpeakModalOpen(false)
     showToast(`${newTx.type === 'payment' ? 'Payment' : 'Sale'} saved for ${custName}`)
     setActiveView('dashboard')
   }
@@ -669,11 +664,6 @@ export default function App() {
     setActiveView('ledger')
   }
 
-  const handleOpenCustomer = (customerId) => {
-    setSelectedCustomerId(customerId)
-    setActiveView('customers')
-  }
-
   const handleAskNavigateAction = (action) => {
     if (action.view === 'ledger') {
       setLedgerStatusFilter(action.statusFilter || 'All')
@@ -736,12 +726,6 @@ export default function App() {
             onClearWallpaper={handleClearWallpaper}
             showWallpaperControls
           />
-          <div className="storage-pill">
-            <Database size={14} aria-hidden="true" />
-            <span>
-              Local key: <code>{CREDORA_STORAGE_KEY}</code>
-            </span>
-          </div>
           {state.hasDemoData ? (
             <button
               type="button"
@@ -777,39 +761,6 @@ export default function App() {
               <h1 className="page-title">{pageMeta.title}</h1>
               <p className="page-subtitle">{pageMeta.subtitle}</p>
             </div>
-          </div>
-
-          <div className="topbar-actions">
-            <div className="topbar-theme-wrap">
-              <ThemeSwitcher
-                settings={themeSettings}
-                onChangeMode={handleChangeThemeMode}
-                compact
-              />
-            </div>
-            <button
-              type="button"
-              className="btn btn-blue-soft btn-sm"
-              aria-label="Speak Entry"
-              onClick={() => setSpeakModalOpen(true)}
-            >
-              <Mic size={15} aria-hidden="true" />
-              <span className="topbar-add-label">Speak Entry</span>
-            </button>
-            {activeView !== 'add' ? (
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                aria-label="Add Transaction"
-                onClick={() => {
-                  setAddPrefill({ customerId: '', type: 'sale' })
-                  setActiveView('add')
-                }}
-              >
-                <Plus size={16} aria-hidden="true" />
-                <span className="topbar-add-label">Add Transaction</span>
-              </button>
-            ) : null}
           </div>
         </header>
 
@@ -881,13 +832,11 @@ export default function App() {
               customerMap={customerMap}
               auditEntries={state.auditEntries}
               onNavigate={setActiveView}
-              onQuickAddForCustomer={handleQuickAddForCustomer}
               onEditTransaction={setEditingTx}
               onDeleteTransaction={handleRequestDeleteTransaction}
               onOpenReceipt={(tx) => setReceiptTxId(tx.id)}
               onOpenLinkedCorrection={handleOpenLinkedCorrection}
               onOpenLedgerStatus={handleOpenLedgerStatus}
-              onOpenCustomer={handleOpenCustomer}
             />
           ) : null}
 
@@ -979,17 +928,6 @@ export default function App() {
           )
         })}
       </nav>
-
-      {/* Quick Voice / Text Entry Modal */}
-      {speakModalOpen ? (
-        <SpeakEntryModal
-          customers={state.customers}
-          transactions={state.transactions}
-          onSave={handleAddTransaction}
-          onQuickCreateCustomer={handleCreateCustomer}
-          onClose={() => setSpeakModalOpen(false)}
-        />
-      ) : null}
 
       {/* Edit Transaction Modal */}
       {editingTx ? (
